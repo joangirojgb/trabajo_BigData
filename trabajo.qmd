@@ -1,0 +1,106 @@
+---
+title: "Alquiler: ¿dónde ha subido más desde 2015?"
+description: |
+  La subida del alquiler por comunidades autónomas desde 2015, con datos del INE
+author:
+  - name: Joan Gironés Barberà
+    affiliation: Universitat de València
+date: 2026-12-23
+title-block-banner: true                      #- {true, false}
+toc-location: left                            #- el índice a la izquierda {left, right}
+---
+
+## Resumen
+
+En este trabajo he estudiado en qué comunidad autónoma ha subido más el alquiler desde 2015. He usado el Índice de Precios de Vivienda en Alquiler del INE (base 2015 = 100) y he comparado el valor de 2024 de cada comunidad. La que más ha subido es la Comunitat Valenciana, un 29,2 %, por delante de Illes Balears (28,8 %) y 6,3 puntos por encima del total nacional (22,9 %). La que menos ha subido es Melilla, un 8,8 %. No hay datos de País Vasco ni de Navarra.
+
+## Introducción
+
+Probablemente, el precio del alquiler es el tema más comentado en la sociedad de nuestro país. En este trabajo quiero ver en qué comunidad autónoma ha subido más el alquiler desde 2015 y donde se situa la Comunidad Valenciana, que es dónde vivo.
+
+La pregunta del trabajo es: ¿en qué comunidad autónoma ha subido más el alquiler desde 2015?
+
+## Datos
+
+Los datos son del INE, del Índice de Precios de Vivienda en Alquiler (IPVA), tabla 59056. El índice tiene base 2015 = 100 y el último año disponible es 2024.
+
+Hay que tener en cuenta que :
+
+No aparecen País Vasco ni Navarra, porque el IPVA se elabora con datos de la Agencia Tributaria y estas dos comunidades tienen su propia Hacienda.
+
+Mide el alquiler de viviendas que son residencia habitual, no precios de anuncios.
+
+Se guardó una copia de los datos en la carpeta `datos/`^[El script con el que se descargaron está en `datos/00_descargar_datos.R`.].
+
+```{r}
+#| label: datos
+#| message: false
+#| warning: false
+library(tidyverse)
+
+df_ipva <- read_csv2("./datos/ipva_59056.csv", na = c("", ".."))
+```
+
+## Análisis
+
+Me quedo con el índice de 2024 para el total de viviendas de cada comunidad. Como el índice vale 100 en 2015, restando 100 se obtiene directamente el porcentaje que ha subido el alquiler desde 2015. Después ordeno las comunidades de mayor a menor subida.
+
+```{r}
+#| label: tbl-ranking
+#| tbl-cap: "Índice del alquiler en 2024 y subida desde 2015, por comunidades"
+df_ranking <- df_ipva %>%
+  filter(!is.na(`Comunidades y Ciudades Autónomas`),
+         `Tipo de edificación` == "Total",
+         `Tipo de dato` == "Índice",
+         Periodo == 2024) %>%
+  mutate(ccaa = str_remove(`Comunidades y Ciudades Autónomas`, "^[0-9]+ "),
+         subida_desde_2015 = Total - 100) %>%
+  select(ccaa, indice_2024 = Total, subida_desde_2015) %>%
+  arrange(desc(subida_desde_2015))
+
+df_ranking
+```
+
+[Fuente: INE (IPVA, base 2015)]{.fuente}
+
+## Resultados
+
+```{r}
+#| label: fig-ranking
+#| fig-cap: "Subida del alquiler desde 2015, por comunidades"
+p <- df_ranking %>%
+  ggplot(aes(x = subida_desde_2015,
+             y = fct_reorder(ccaa, subida_desde_2015))) +
+  geom_col(aes(fill = ccaa == "Comunitat Valenciana"),
+           show.legend = FALSE) +
+  labs(title = "Subida del alquiler desde 2015",
+       x = "% de subida 2015-2024", y = NULL,
+       caption = "Fuente: INE (IPVA, base 2015)") +
+  theme(legend.position = "none")
+
+plotly::ggplotly(p)
+```
+
+[Fuente: INE (IPVA, base 2015)]{.fuente}
+
+La comunidad donde más ha subido el alquiler entre 2015 y 2024 es la Comunitat Valenciana, con un 29,2 %, seguida por Illes Balears (28,8 %). La que menos ha subido es Melilla, con un 8,8 %. El total nacional sube un 22,9 %, así que la Comunitat Valenciana está 6,3 puntos por encima de España.
+
+## Conclusiones
+
+El alquiler ha subido en todas las comunidades desde 2015, pero no por igual. La Comunitat Valenciana es la que más ha subido, y junto con Illes Balears se separa bastante del resto. En el otro extremo están Ceuta y Melilla, con subidas del 8 a 10%.
+
+## Bibliografía
+
+INE. Índice de Precios de Vivienda en Alquiler (IPVA), tabla 59056. <https://www.ine.es/jaxiT3/files/t/csv_bdsc/59056.csv>
+
+<br>
+
+::: {.callout-note collapse="true"}
+## Información sobre la sesión (pincha para verla)
+
+```{r}
+#| label: sesion
+#| echo: false
+sessioninfo::session_info()
+```
+:::

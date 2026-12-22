@@ -1,0 +1,72 @@
+[
+  {
+    "objectID": "trabajo.html",
+    "href": "trabajo.html",
+    "title": "Alquiler: ¿dónde ha subido más desde 2015?",
+    "section": "",
+    "text": "En este trabajo he estudiado en qué comunidad autónoma ha subido más el alquiler desde 2015. He usado el Índice de Precios de Vivienda en Alquiler del INE (base 2015 = 100) y he comparado el valor de 2024 de cada comunidad. La que más ha subido es la Comunitat Valenciana, un 29,2 %, por delante de Illes Balears (28,8 %) y 6,3 puntos por encima del total nacional (22,9 %). La que menos ha subido es Melilla, un 8,8 %. No hay datos de País Vasco ni de Navarra."
+  },
+  {
+    "objectID": "trabajo.html#resumen",
+    "href": "trabajo.html#resumen",
+    "title": "Alquiler: ¿dónde ha subido más desde 2015?",
+    "section": "",
+    "text": "En este trabajo he estudiado en qué comunidad autónoma ha subido más el alquiler desde 2015. He usado el Índice de Precios de Vivienda en Alquiler del INE (base 2015 = 100) y he comparado el valor de 2024 de cada comunidad. La que más ha subido es la Comunitat Valenciana, un 29,2 %, por delante de Illes Balears (28,8 %) y 6,3 puntos por encima del total nacional (22,9 %). La que menos ha subido es Melilla, un 8,8 %. No hay datos de País Vasco ni de Navarra."
+  },
+  {
+    "objectID": "trabajo.html#introducción",
+    "href": "trabajo.html#introducción",
+    "title": "Alquiler: ¿dónde ha subido más desde 2015?",
+    "section": "Introducción",
+    "text": "Introducción\nProbablemente, el precio del alquiler es el tema más comentado en la sociedad de nuestro país. En este trabajo quiero ver en qué comunidad autónoma ha subido más el alquiler desde 2015 y donde se situa la Comunidad Valenciana, que es dónde vivo.\nLa pregunta del trabajo es: ¿en qué comunidad autónoma ha subido más el alquiler desde 2015?"
+  },
+  {
+    "objectID": "trabajo.html#datos",
+    "href": "trabajo.html#datos",
+    "title": "Alquiler: ¿dónde ha subido más desde 2015?",
+    "section": "Datos",
+    "text": "Datos\nLos datos son del INE, del Índice de Precios de Vivienda en Alquiler (IPVA), tabla 59056. El índice tiene base 2015 = 100 y el último año disponible es 2024.\nHay que tener en cuenta que :\nNo aparecen País Vasco ni Navarra, porque el IPVA se elabora con datos de la Agencia Tributaria y estas dos comunidades tienen su propia Hacienda.\nMide el alquiler de viviendas que son residencia habitual, no precios de anuncios.\nSe guardó una copia de los datos en la carpeta datos/1.\n\n\nCódigo\nlibrary(tidyverse)\n\ndf_ipva &lt;- read_csv2(\"./datos/ipva_59056.csv\", na = c(\"\", \"..\"))"
+  },
+  {
+    "objectID": "trabajo.html#análisis",
+    "href": "trabajo.html#análisis",
+    "title": "Alquiler: ¿dónde ha subido más desde 2015?",
+    "section": "Análisis",
+    "text": "Análisis\nMe quedo con el índice de 2024 para el total de viviendas de cada comunidad. Como el índice vale 100 en 2015, restando 100 se obtiene directamente el porcentaje que ha subido el alquiler desde 2015. Después ordeno las comunidades de mayor a menor subida.\n\nCódigo\ndf_ranking &lt;- df_ipva %&gt;%\n  filter(!is.na(`Comunidades y Ciudades Autónomas`),\n         `Tipo de edificación` == \"Total\",\n         `Tipo de dato` == \"Índice\",\n         Periodo == 2024) %&gt;%\n  mutate(ccaa = str_remove(`Comunidades y Ciudades Autónomas`, \"^[0-9]+ \"),\n         subida_desde_2015 = Total - 100) %&gt;%\n  select(ccaa, indice_2024 = Total, subida_desde_2015) %&gt;%\n  arrange(desc(subida_desde_2015))\n\ndf_ranking\n\n\n\n\nTabla 1: Índice del alquiler en 2024 y subida desde 2015, por comunidades\n\n\n\n# A tibble: 17 × 3\n   ccaa                    indice_2024 subida_desde_2015\n   &lt;chr&gt;                         &lt;dbl&gt;             &lt;dbl&gt;\n 1 Comunitat Valenciana           129.             29.2 \n 2 Balears, Illes                 129.             28.8 \n 3 Canarias                       124.             24.0 \n 4 Cataluña                       124.             23.6 \n 5 Castilla - La Mancha           123.             23.1 \n 6 Andalucía                      123.             23.0 \n 7 Madrid, Comunidad de           122.             22.2 \n 8 Murcia, Región de              122.             21.6 \n 9 Aragón                         120.             19.9 \n10 Rioja, La                      120.             19.6 \n11 Cantabria                      119.             19.0 \n12 Galicia                        118.             18.2 \n13 Extremadura                    118.             17.8 \n14 Castilla y León                117.             16.7 \n15 Asturias, Principado de        115.             14.9 \n16 Ceuta                          110.             10.2 \n17 Melilla                        109.              8.77\n\n\n\n\nFuente: INE (IPVA, base 2015)"
+  },
+  {
+    "objectID": "trabajo.html#resultados",
+    "href": "trabajo.html#resultados",
+    "title": "Alquiler: ¿dónde ha subido más desde 2015?",
+    "section": "Resultados",
+    "text": "Resultados\n\n\nCódigo\np &lt;- df_ranking %&gt;%\n  ggplot(aes(x = subida_desde_2015,\n             y = fct_reorder(ccaa, subida_desde_2015))) +\n  geom_col(aes(fill = ccaa == \"Comunitat Valenciana\"),\n           show.legend = FALSE) +\n  labs(title = \"Subida del alquiler desde 2015\",\n       x = \"% de subida 2015-2024\", y = NULL,\n       caption = \"Fuente: INE (IPVA, base 2015)\") +\n  theme(legend.position = \"none\")\n\nplotly::ggplotly(p)\n\n\n\n\n\n\n\n\nGráfico 1: Subida del alquiler desde 2015, por comunidades\n\n\n\n\nFuente: INE (IPVA, base 2015)\nLa comunidad donde más ha subido el alquiler entre 2015 y 2024 es la Comunitat Valenciana, con un 29,2 %, seguida por Illes Balears (28,8 %). La que menos ha subido es Melilla, con un 8,8 %. El total nacional sube un 22,9 %, así que la Comunitat Valenciana está 6,3 puntos por encima de España."
+  },
+  {
+    "objectID": "trabajo.html#conclusiones",
+    "href": "trabajo.html#conclusiones",
+    "title": "Alquiler: ¿dónde ha subido más desde 2015?",
+    "section": "Conclusiones",
+    "text": "Conclusiones\nEl alquiler ha subido en todas las comunidades desde 2015, pero no por igual. La Comunitat Valenciana es la que más ha subido, y junto con Illes Balears se separa bastante del resto. En el otro extremo están Ceuta y Melilla, con subidas del 8 a 10%."
+  },
+  {
+    "objectID": "trabajo.html#bibliografía",
+    "href": "trabajo.html#bibliografía",
+    "title": "Alquiler: ¿dónde ha subido más desde 2015?",
+    "section": "Bibliografía",
+    "text": "Bibliografía\nINE. Índice de Precios de Vivienda en Alquiler (IPVA), tabla 59056. https://www.ine.es/jaxiT3/files/t/csv_bdsc/59056.csv\n\n\n\n\n\n\n\nNotaInformación sobre la sesión (pincha para verla)\n\n\n\n\n\n\n\n─ Session info ───────────────────────────────────────────────────────────────\n setting  value\n version  R version 4.4.1 (2024-06-14 ucrt)\n os       Windows 11 x64 (build 26300)\n system   x86_64, mingw32\n ui       RTerm\n language (EN)\n collate  Spanish_Spain.utf8\n ctype    Spanish_Spain.utf8\n tz       Europe/Madrid\n date     2026-12-22\n pandoc   3.8.3 @ C:\\\\Program Files\\\\RStudio\\\\resources\\\\app\\\\bin\\\\quarto\\\\bin\\\\tools/ (via rmarkdown)\n quarto   NA\n\n─ Packages ───────────────────────────────────────────────────────────────────\n package      * version  date (UTC) lib source\n bit            4.5.0    2024-09-20 [1] CRAN (R 4.4.1)\n bit64          4.5.2    2024-09-22 [1] CRAN (R 4.4.1)\n cli            3.6.6    2026-04-09 [1] CRAN (R 4.4.3)\n crayon         1.5.3    2024-06-20 [1] CRAN (R 4.4.1)\n crosstalk      1.2.1    2023-11-23 [1] CRAN (R 4.4.1)\n data.table     1.18.2.1 2026-01-27 [1] CRAN (R 4.4.3)\n digest         0.6.37   2024-08-19 [1] CRAN (R 4.4.1)\n dplyr        * 1.2.1    2026-04-03 [1] CRAN (R 4.4.3)\n evaluate       1.0.5    2025-08-27 [1] CRAN (R 4.4.3)\n farver         2.1.2    2024-05-13 [1] CRAN (R 4.4.1)\n fastmap        1.2.0    2024-05-15 [1] CRAN (R 4.4.1)\n forcats      * 1.0.0    2023-01-29 [1] CRAN (R 4.4.1)\n generics       0.1.4    2025-05-09 [1] CRAN (R 4.4.3)\n ggplot2      * 4.0.4    2026-11-14 [1] CRAN (R 4.4.1)\n glue           1.8.1    2026-04-17 [1] CRAN (R 4.4.3)\n gtable         0.3.6    2024-10-25 [1] CRAN (R 4.4.3)\n hms            1.1.3    2023-03-21 [1] CRAN (R 4.4.1)\n htmltools      0.5.8.1  2024-04-04 [1] CRAN (R 4.4.1)\n htmlwidgets    1.6.4    2023-12-06 [1] CRAN (R 4.4.1)\n httr           1.4.7    2023-08-15 [1] CRAN (R 4.4.1)\n jsonlite       1.8.9    2024-09-20 [1] CRAN (R 4.4.1)\n knitr          1.52     2026-09-06 [1] CRAN (R 4.4.1)\n labeling       0.4.3    2023-08-29 [1] CRAN (R 4.4.0)\n lifecycle      1.0.5    2026-01-08 [1] CRAN (R 4.4.3)\n lubridate    * 1.9.5    2026-02-04 [1] CRAN (R 4.4.3)\n magrittr       2.0.5    2026-04-04 [1] CRAN (R 4.4.3)\n otel           0.2.0    2025-08-29 [1] CRAN (R 4.4.3)\n pillar         1.11.1   2025-09-17 [1] CRAN (R 4.4.3)\n pkgconfig      2.0.3    2019-09-22 [1] CRAN (R 4.4.1)\n plotly         4.12.1   2026-07-22 [1] CRAN (R 4.4.1)\n purrr        * 1.2.2    2026-04-10 [1] CRAN (R 4.4.3)\n R6             2.6.1    2025-02-15 [1] CRAN (R 4.4.3)\n RColorBrewer   1.1-3    2022-04-03 [1] CRAN (R 4.4.0)\n readr        * 2.2.0    2026-02-19 [1] CRAN (R 4.4.3)\n rlang          1.3.0    2026-07-05 [1] CRAN (R 4.4.1)\n rmarkdown      2.32     2026-09-01 [1] CRAN (R 4.4.1)\n S7             0.2.2    2026-04-22 [1] CRAN (R 4.4.3)\n scales         1.4.0    2025-04-24 [1] CRAN (R 4.4.3)\n sessioninfo    1.2.4    2026-06-04 [1] CRAN (R 4.4.1)\n stringi        1.8.4    2024-05-06 [1] CRAN (R 4.4.0)\n stringr      * 1.5.1    2023-11-14 [1] CRAN (R 4.4.1)\n tibble       * 3.3.1    2026-01-11 [1] CRAN (R 4.4.3)\n tidyr        * 1.3.2    2025-12-19 [1] CRAN (R 4.4.3)\n tidyselect     1.2.1    2024-03-11 [1] CRAN (R 4.4.1)\n tidyverse    * 2.0.0    2023-02-22 [1] CRAN (R 4.4.3)\n timechange     0.4.0    2026-01-29 [1] CRAN (R 4.4.3)\n tzdb           0.4.0    2023-05-12 [1] CRAN (R 4.4.1)\n utf8           1.2.6    2025-06-08 [1] CRAN (R 4.4.3)\n vctrs          0.7.3    2026-04-11 [1] CRAN (R 4.4.3)\n viridisLite    0.4.3    2026-02-04 [1] CRAN (R 4.4.3)\n vroom          1.7.1    2026-03-31 [1] CRAN (R 4.4.3)\n withr          3.0.3    2026-06-19 [1] CRAN (R 4.4.1)\n xfun           0.61     2026-09-16 [1] CRAN (R 4.4.1)\n yaml           2.3.10   2024-07-26 [1] CRAN (R 4.4.1)\n\n [1] D:/R-4.4.1/library\n * ── Packages attached to the search path.\n\n──────────────────────────────────────────────────────────────────────────────"
+  },
+  {
+    "objectID": "trabajo.html#footnotes",
+    "href": "trabajo.html#footnotes",
+    "title": "Alquiler: ¿dónde ha subido más desde 2015?",
+    "section": "Notas",
+    "text": "Notas\n\n\nEl script con el que se descargaron está en datos/00_descargar_datos.R.↩︎"
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Joan Gironés Barberà",
+    "section": "",
+    "text": "Hola, soy Joan Gironés Barberà.\nEsta web sirve para presentar mi trabajo individual para la asignatura “Programación y manejo de datos en la era del Big Data”, optativa de GECO en la Facultad de Economía de la Universitat de València.\nLa web de la asignatura está aquí y los trabajos de mis compañeros de curso pueden verse aquí.\nMi trabajo lleva por título: “Alquiler: ¿dónde ha subido más desde 2015?”. El objetivo es ver en qué comunidad autónoma ha subido más el alquiler desde 2015 y dónde queda la Comunitat Valenciana.\nEl trabajo puede verse aquí.\n\n\nReutilizaciónCC BY 4.0"
+  }
+]

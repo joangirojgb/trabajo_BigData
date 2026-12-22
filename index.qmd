@@ -1,0 +1,26 @@
+---
+title: Joan Gironés Barberà
+about:
+  template: trestles              #- {jolla, trestles, solana, marquee, broadside}
+  image-shape: rectangle          #- {rectangle, rounded, round}
+  image-width: 16em
+  links:
+    - icon: envelope
+      text: e-mail
+      href: "mailto:jogibar@alumni.uv.es"
+    - icon: github
+      text: Github
+      href: "https://github.com/joangirojgb"
+toc: false
+code-tools: false
+---
+
+Hola, soy Joan Gironés Barberà.
+
+Esta web sirve para presentar mi trabajo individual para la asignatura "Programación y manejo de datos en la era del Big Data", optativa de GECO en la Facultad de Economía de la Universitat de València.
+
+La web de la asignatura está [aquí](https://perezp44.github.io/intro-ds-26-27-web/) y los trabajos de mis compañeros de curso pueden verse [aquí](https://perezp44.github.io/intro-ds-26-27-web/05-trabajos-estudiantes.html).
+
+Mi trabajo lleva por título: "Alquiler: ¿dónde ha subido más desde 2015?". El objetivo es ver en qué comunidad autónoma ha subido más el alquiler desde 2015 y dónde queda la Comunitat Valenciana.
+
+El trabajo puede verse [aquí](trabajo.qmd).
